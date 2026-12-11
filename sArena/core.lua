@@ -245,7 +245,7 @@ addon.eventHandler:RegisterEvent("ADDON_LOADED")
 addon.eventHandler:RegisterEvent("PLAYER_ENTERING_WORLD")
 addon.eventHandler:RegisterEvent("UNIT_AURA")
 
-function addon:SetupDrag(module, updateSettings, frameToClick, frameToMove)
+function addon:SetupDrag(module, updateSettings, frameToClick, frameToMove, anchorFrame)
 	if not frameToMove then
 		frameToMove = frameToClick
 	end
@@ -271,9 +271,10 @@ function addon:SetupDrag(module, updateSettings, frameToClick, frameToMove)
 
 			local settings = module.db
 
-			local parentX, parentY = frameToMove:GetParent():GetCenter()
+			local relativeFrame = anchorFrame or frameToMove:GetParent()
+			local parentX, parentY = relativeFrame:GetCenter()
 			local frameX, frameY = frameToMove:GetCenter()
-			local scale = frameToMove:GetScale()
+			local scale = frameToMove:GetEffectiveScale() / relativeFrame:GetEffectiveScale()
 
 			frameX = ((frameX * scale) - parentX) / scale
 			frameY = ((frameY * scale) - parentY) / scale

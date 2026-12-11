@@ -58,13 +58,16 @@ module.optionsTable = {
 local hiddenFrame = CreateFrame("Frame", nil, UIParent)
 hiddenFrame:Hide()
 
-local sArenaEnemyFrames = ArenaEnemyFrame1:GetParent()
-sArenaEnemyFrames:Hide()
+local blizzardEnemyFrames = ArenaEnemyFrame1:GetParent()
+blizzardEnemyFrames:Hide()
+
+local sArenaEnemyFrames = CreateFrame("Frame", nil, blizzardEnemyFrames)
+sArenaEnemyFrames:SetSize(blizzardEnemyFrames:GetSize())
 sArenaEnemyFrames:SetMovable(true)
 
 local function ShowEnemyFrames()
 	if not InCombatLockdown() then
-		sArenaEnemyFrames:Show()
+		blizzardEnemyFrames:Show()
 	end
 end
 
@@ -107,10 +110,17 @@ function module:OnEvent(event, ...)
 		for i = 1, MAX_ARENA_ENEMIES do
 			local arenaFrame = _G["ArenaEnemyFrame"..i]
 
-			addon:SetupDrag(module, false, arenaFrame, sArenaEnemyFrames)
-			addon:SetupDrag(module, false, arenaFrame.healthbar, sArenaEnemyFrames)
-			addon:SetupDrag(module, false, arenaFrame.manabar, sArenaEnemyFrames)
+			arenaFrame:SetParent(sArenaEnemyFrames)
+			arenaFrame:SetPoint("RIGHT", sArenaEnemyFrames, "RIGHT", -2, 0)
+
+			addon:SetupDrag(module, true, arenaFrame, sArenaEnemyFrames, UIParent)
+			addon:SetupDrag(module, true, arenaFrame.healthbar, sArenaEnemyFrames, UIParent)
+			addon:SetupDrag(module, true, arenaFrame.manabar, sArenaEnemyFrames, UIParent)
 		end
+
+		ArenaEnemyFrame1:SetPoint("TOP", sArenaEnemyFrames, "TOP", 0, 0)
+		ArenaEnemyBackground:SetParent(sArenaEnemyFrames)
+		ArenaEnemyBackground:SetPoint("BOTTOMLEFT", sArenaEnemyFrames, "BOTTOMLEFT", 0, 0)
 
 		--ArenaEnemyBackground:SetParent(hiddenFrame)
 
@@ -149,7 +159,7 @@ function module:OnEvent(event, ...)
 		end
 	elseif event == "UPDATE_SETTINGS" then
 		sArenaEnemyFrames:ClearAllPoints()
-		sArenaEnemyFrames:SetPoint("CENTER", self.db.x, self.db.y)
+		sArenaEnemyFrames:SetPoint("CENTER", UIParent, "CENTER", self.db.x, self.db.y)
 		sArenaEnemyFrames:SetScale(self.db.scale)
 
 		for i = 1, MAX_ARENA_ENEMIES do
