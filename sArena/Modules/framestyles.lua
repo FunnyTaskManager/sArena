@@ -89,117 +89,37 @@ module.optionsTable = {
 	},
 }
 
-local UnitClass = UnitClass
-local unpack = unpack
-local CLASS_ICON_TCOORDS = CLASS_ICON_TCOORDS
-
-function module:OnEvent(event, ...)
-	if event == "UNIT_AURA" then
-		return;
+local function SetBarFont(bar, size)
+	local text = bar.TextString
+	if size > 0 then
+		local font, _, flags = text:GetFont()
+		text:SetFont(font, size, flags)
 	end
+	text:SetShown(size > 0)
+end
 
-	for i = 1, MAX_ARENA_ENEMIES do
-		local arenaFrame = _G["ArenaEnemyFrame"..i]
-		if event == "ADDON_LOADED" then
-			arenaFrame.texture = _G["ArenaEnemyFrame"..i.."Texture"]
-			arenaFrame.CastingBar = _G["ArenaEnemyFrame"..i.."CastingBar"];
-			arenaFrame.backgroundFrame = _G["ArenaEnemyFrame"..i.."Background"];
-		elseif event == "UPDATE_SETTINGS" then
-			local _layout = addon.layouts[self.db.frameStyle]
-			
-			arenaFrame.healthbar:SetStatusBarTexture(self.db.barTexture)
-			arenaFrame.manabar:SetStatusBarTexture(self.db.barTexture)
-			arenaFrame.CastingBar:SetStatusBarTexture(self.db.barTexture)
-			
-			if _layout then
-				_layout:SetFrameStyle(arenaFrame, self.db)
-			end
-
-			local font, _, flags = arenaFrame.healthbar.TextString:GetFont()
-			
-			if self.db.healthBarFontSize > 0 then
-				arenaFrame.healthbar.TextString:SetFont(font, self.db.healthBarFontSize, flags)
-				arenaFrame.healthbar.TextString:Show()
-			else
-				arenaFrame.healthbar.TextString:Hide()
-			end
-			
-			if self.db.powerBarFontSize > 0 then
-				arenaFrame.manabar.TextString:SetFont(font, self.db.powerBarFontSize, flags)
-				arenaFrame.manabar.TextString:Show()
-			else
-				arenaFrame.manabar.TextString:Hide()
-			end
-		end
-	end
-
-	if event == "UPDATE_SETTINGS" then
-		-- reshape class portrait during test mode
-		if addon.testMode and addon.modules["Unit Frames"] then
-			addon.modules["Unit Frames"]:OnEvent("TEST_MODE")
-		end
-	elseif event == "ADDON_LOADED" then
-		self:OnEvent("UPDATE_SETTINGS")
+function module:ApplySettings()
+	local db = self.db
+	local layout = addon.layouts[db.frameStyle] or addon.layouts["Blizz Arena"]
+	for _, frame in ipairs(addon.frames) do
+		frame.healthbar:SetStatusBarTexture(db.barTexture)
+		frame.manabar:SetStatusBarTexture(db.barTexture)
+		frame.CastingBar:SetStatusBarTexture(db.barTexture)
+		layout:SetFrameStyle(frame, db)
+		frame.name:SetWidth(frame.healthbar:GetWidth())
+		SetBarFont(frame.healthbar, db.healthBarFontSize)
+		SetBarFont(frame.manabar, db.powerBarFontSize)
 	end
 end
 
-for i = 1, MAX_ARENA_ENEMIES do
-	local arenaFrame = _G["ArenaEnemyFrame"..i]
-	
-	arenaFrame.healthbar.TextString:ClearAllPoints()
-	arenaFrame.healthbar.TextString:SetPoint("CENTER", arenaFrame.healthbar)
-	--arenaFrame.healthbar.LeftText:ClearAllPoints()
-	--arenaFrame.healthbar.LeftText:SetPoint("LEFT", arenaFrame.healthbar)
-	--arenaFrame.healthbar.RightText:ClearAllPoints()
-	--arenaFrame.healthbar.RightText:SetPoint("RIGHT", arenaFrame.healthbar)
-	arenaFrame.manabar.TextString:ClearAllPoints()
-	arenaFrame.manabar.TextString:SetPoint("CENTER", arenaFrame.manabar)
-	--arenaFrame.manabar.LeftText:ClearAllPoints()
-	--arenaFrame.manabar.LeftText:SetPoint("LEFT", arenaFrame.manabar)
-	--arenaFrame.manabar.RightText:ClearAllPoints()
-	--arenaFrame.manabar.RightText:SetPoint("RIGHT", arenaFrame.manabar)
-end
-
-local classIcons = {
-	"DRUID",
-	"HUNTER",
-	"MAGE",
-	"PALADIN",
-	"PRIEST",
-	"ROGUE",
-	"SHAMAN",
-	"WARLOCK",
-	"WARRIOR",
-	"DEATHKNIGHT",
-}
-
-hooksecurefunc("ArenaEnemyFrame_UpdatePlayer", function(self)
-	local _, class = UnitClass(self.unit)
-
-	local raceData = addon.detectConstellation(self.unit)
-
-	if raceData then
-		self.racial.Icon:SetTexture(raceData.icon)
-	end
-
-	if class then
-		if addon.squareClassPortrait then
-			self.classPortrait:SetTexture("Interface\\WorldStateFrame\\ICONS-CLASSES")
-		else
-			self.classPortrait:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
-		end
-		self.classPortrait:SetTexCoord(unpack(CLASS_ICON_TCOORDS[class]))
-	end
-end)
-
-hooksecurefunc("ArenaEnemyFrame_SetMysteryPlayer", function(self)
-	local i = random(1,10)
-	
-	if addon.squareClassPortrait then
-		self.classPortrait:SetTexture("Interface\\WorldStateFrame\\ICONS-CLASSES")
+function addon:SetPortrait(frame, specIcon)
+	local coords = CLASS_ICON_TCOORDS[frame.class]
+	local portrait = frame.classPortrait
+	if coords then
+		portrait:SetTexture(self.squareClassPortrait and "Interface\\WorldStateFrame\\ICONS-CLASSES" or "Interface\\TargetingFrame\\UI-Classes-Circles")
+		portrait:SetTexCoord(unpack(coords))
 	else
-		self.classPortrait:SetTexture("Interface\\TargetingFrame\\UI-Classes-Circles")
+		portrait:SetTexture(specIcon or QUESTION_MARK_ICON)
+		portrait:SetTexCoord(0, 1, 0, 1)
 	end
-	
-	self.classPortrait:SetTexCoord(unpack(CLASS_ICON_TCOORDS[classIcons[i]]))
-end)
+end

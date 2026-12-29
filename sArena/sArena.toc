@@ -1,9 +1,8 @@
-## Interface: 30300
+## Interface: 50400
 ## Title: sArena
 ## Notes: |@Version: 7@|Improved arena frames.
-## Author: Stako
+## Author: Sirus
 ## Version: 1.21
-## Dependencies: Blizzard_ArenaUI
 ## X-Sirus-Update: https://github.com/Qblolz/sArena
 
 ## SavedVariables: sArenaDB

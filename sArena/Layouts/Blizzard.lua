@@ -8,10 +8,6 @@ function layout:SetFrameStyle(frame, db)
 	frame.healthbar:ClearAllPoints()
 	frame.manabar:ClearAllPoints()
 	frame.texture:ClearAllPoints()
-	if frame.auraFrame then
-		frame.auraFrame:ClearAllPoints()
-	end
-	
 	addon.squareClassPortrait = nil
 	
 	frame:SetSize(112, 32)
@@ -22,15 +18,6 @@ function layout:SetFrameStyle(frame, db)
 	frame.texture:Show()
 	frame.texture:SetPoint("TOPLEFT", 0, -2)
 	frame.backgroundFrame:Hide()
-
-	if frame.auraFrame then
-		local auraFrame = frame.auraFrame
-
-		auraFrame:SetPoint("CENTER", frame.classPortrait)
-		auraFrame:SetSize(23, 23)
-		auraFrame.texture:SetTexCoord(0.08, 0.92, 0.08, 0.92)
-		auraFrame.cooldown:SetReverse(true)
-	end
 
 	if db.mirroredFrames then
 		frame.name:SetPoint("BOTTOMLEFT", 32, 24)

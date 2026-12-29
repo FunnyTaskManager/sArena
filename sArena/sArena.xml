@@ -1,30 +1,17 @@
-<Ui>
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<!-- Templates -->
-	<Frame name="sArenaIconTemplate" enablemouse="true" movable="true" virtual="true">
+	<Frame name="sArenaIconTemplate" enableMouse="false" movable="true" virtual="true">
 		<Layers>
-			<Layer level="BACKGROUND">
-				<Texture parentKey="texture" setAllPoints="true"/>
-			</Layer>
 			<Layer level="BACKGROUND">
 				<Texture parentKey="Icon" setAllPoints="true"/>
 			</Layer>
 		</Layers>
 		<Frames>
-			<Cooldown parentKey="cooldown" hideCountdownNumbers="false" inherits="CooldownFrameTemplate">
+			<Cooldown parentKey="cooldown" inherits="ArenaUnitFrameCooldownTemplate">
 				<Anchors>
 					<Anchor point="TOPLEFT" x="1" y="-1"/>
 					<Anchor point="BOTTOMRIGHT" x="-1" y="1"/>
 				</Anchors>
-				<Scripts>
-					<OnLoad>
-						for _, region in next, { self:GetRegions() } do
-							if region:GetObjectType() == "FontString" then
-								self.text = region
-								self.text.fontFile = region:GetFont()
-							end
-						end
-					</OnLoad>
-				</Scripts>
 			</Cooldown>
 		</Frames>
 	</Frame>
@@ -38,7 +25,7 @@
 	<Include file="Libs\AceConfig-3.0\AceConfig-3.0.xml"/>
 	<Include file="Libs\AceConsole-3.0\AceConsole-3.0.xml"/>
 	<Script file="Libs\LibDataBroker-1.1\LibDataBroker-1.1.lua"/>
-	<Include file="Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua"/>
+	<Script file="Libs\LibDBIcon-1.0\LibDBIcon-1.0.lua"/>
 
 	<!-- Core -->
 	<Script file="core.lua"/>

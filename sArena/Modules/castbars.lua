@@ -43,54 +43,47 @@ module.optionsTable = {
 	},
 }
 
-function module:OnEvent(event, ...)
-	if event == "UNIT_AURA" then
-		return;
+function module:Initialize(frame)
+	local bar = CreateFrame("StatusBar", nil, frame, "ArenaUnitFrameCastingBarTemplate")
+	bar:SetMovable(true)
+	bar:SetFrameLevel(frame:GetFrameLevel() + 3)
+	addon:SetupDrag(self, bar)
+	frame.CastingBar = bar
+end
+
+function module:ApplySettings()
+	for _, frame in ipairs(addon.frames) do
+		local bar = frame.CastingBar
+		bar:ClearAllPoints()
+		bar:SetScale(self.db.scale)
+		bar:SetWidth(self.db.width)
+		bar:SetPoint("CENTER", frame, "CENTER", self.db.x, self.db.y)
 	end
+end
 
-	for i = 1, MAX_ARENA_ENEMIES do
-		local castBar = _G["ArenaEnemyFrame"..i.."CastingBar"]
-		local barSpark = _G[castBar:GetName().."Spark"]
-		local barText = _G[castBar:GetName().."Text"]
-		local barIcon = _G[castBar:GetName().."Icon"]
-
-		if event == "ADDON_LOADED" then
-			castBar:SetMovable(true)
-			addon:SetupDrag(self, true, castBar)
-			
-			castBar:SetFrameLevel(4)
-		elseif event == "TEST_MODE" then
-			if addon.testMode and self.db.enable then
-				castBar:EnableMouse(true)
-				castBar.fadeOut = nil
-				castBar.flash = nil
-				barIcon:SetTexture(GetMacroIconInfo(math.random(1, GetNumMacroIcons())))
-				barText:SetText(GetSpellInfo(118))
-				barSpark:SetPoint("CENTER", castBar, "LEFT", castBar:GetWidth() * 0.5, barSpark.offsetY or 2)
-				castBar:SetMinMaxValues(0, 100)
-				castBar:SetValue(50)
-				castBar:Show()
-				barSpark:Show()
-			else
-				castBar:EnableMouse(false)
-				CastingBarFrame_FinishSpell(castBar)
-			end
-		elseif event == "UPDATE_SETTINGS" then
-			castBar.showCastbar = self.db.enable
-			CastingBarFrame_UpdateIsShown(castBar)
-
-			castBar:ClearAllPoints()
-			castBar:SetPoint("CENTER", self.db.x, self.db.y)
-			castBar:SetScale(self.db.scale)
-			castBar:SetWidth(self.db.width)
-		end
-	end
-
-	if event == "ADDON_LOADED" then
-		self:OnEvent("UPDATE_SETTINGS")
-	elseif event == "UPDATE_SETTINGS" then
-		if addon.testMode then
-			self:OnEvent("TEST_MODE")
-		end
+function addon:UpdateCastBar(frame)
+	local bar = frame.CastingBar
+	local enabled = module.db.enable and frame:IsShown()
+	local unit = enabled and frame.live and not frame.dead and frame.unit or nil
+	bar.showCastbar = enabled
+	CastingBarFrame_SetUnit(bar, unit, false, true)
+	bar:EnableMouse(self.testMode and enabled)
+	if self.testMode and enabled then
+		local name, _, icon = GetSpellInfo(118)
+		bar.fadeOut, bar.flash, bar.casting, bar.channeling = nil, nil, nil, nil
+		bar:SetAlpha(1)
+		bar.Icon:SetTexture(icon or QUESTION_MARK_ICON)
+		bar.Icon:Show()
+		bar.Text:SetText(name or SPELLS)
+		bar.BorderShield:Hide()
+		bar.Flash:Hide()
+		bar.Spark:ClearAllPoints()
+		bar.Spark:SetPoint("CENTER", bar, "LEFT", bar:GetWidth() * 0.5, bar.Spark.offsetY or 0)
+		bar.Spark:Show()
+		bar:SetMinMaxValues(0, 100)
+		bar:SetValue(50)
+		bar:Show()
+	elseif not unit then
+		bar:Hide()
 	end
 end
