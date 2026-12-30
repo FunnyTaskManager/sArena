@@ -1,6 +1,7 @@
 ## Interface: 50400
+## X-SIRUS-VERSION: 1
 ## Title: sArena
-## Notes: |@Version: 7@|Improved arena frames.
+## Notes: Improved arena frames.
 ## Author: Sirus
 ## Version: 1.21
 ## X-Sirus-Update: https://github.com/Qblolz/sArena
